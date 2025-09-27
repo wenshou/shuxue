@@ -84,6 +84,11 @@
     <script>
         // 游戏状态
         const gameState = {
+            tm:0,   
+            csy: 0,
+            clx: 0,
+            sensen: 0,     //特殊结局2
+            secret: 0,    //特殊结局1
             timeLeft: 180, // 3分钟，单位秒
             handoutsDelivered: 0,
             satisfaction: 5,
@@ -96,6 +101,7 @@
                 {
                     id: 1,
                     description: "你拿起一叠学案准备开始分发。",
+                    weight: 12,
                     options: [
                         { text: "按座位顺序发", result: "你开始按座位顺序发学案，效率一般。", handouts: 5, satisfaction: 0 },
                         { text: "让前排同学帮忙传", result: "前排同学帮你传学案，但后排同学抱怨不公平。", handouts: 8, satisfaction: -1 },
@@ -105,6 +111,7 @@
                 {
                     id: 2,
                     description: "你发现有几张学案印错了。",
+                    weight: 30,
                     options: [
                         { text: "继续发错误的", result: "你继续发错误的学案，同学们很困惑。", handouts: 3, satisfaction: -1 },
                         { text: "去办公室换新的", result: "你去办公室换新的学案，耽误了时间。", handouts: 0, satisfaction: 0, time: -20 },
@@ -114,6 +121,7 @@
                 {
                     id: 3,
                     description: "李明说他没收到学案。",
+                    weight: 10,
                     options: [
                         { text: "给他补发一份", result: "你给李明补发一份，他很感激。", handouts: 1, satisfaction: 1 },
                         { text: "让他和同桌共用", result: "你让他和同桌共用，李明不太高兴。", handouts: 0, satisfaction: -1 },
@@ -123,6 +131,7 @@
                 {
                     id: 4,
                     description: "有人说她多拿了一份学案。",
+                    weight: 10,
                     options: [
                         { text: "让她传给其他人", result: "传给了需要的同学。", handouts: 1, satisfaction: 1 },
                         { text: "收回多余的学案", result: "你收回了多余的学案，但耽误了时间。", handouts: 0, satisfaction: 0, time: -5 },
@@ -132,6 +141,7 @@
                 {
                     id: 5,
                     description: "有人把学案折成了纸飞机。",
+                    weight: 10,
                     options: [
                         { text: "严厉批评他", result: "你批评了他，他乖乖坐好了。", handouts: 0, satisfaction: 1 },
                         { text: "没收他的学案", result: "你没收了张强的学案，他大声抗议。", handouts: -1, satisfaction: -1 },
@@ -141,6 +151,7 @@
                 {
                     id: 6,
                     description: "你发现少印了5份学案。",
+                    weight: 10,
                     options: [
                         { text: "快速去复印", result: "你快速跑去复印室，耽误了不少时间。", handouts: 5, satisfaction: 0, time: -30 },
                         { text: "让同学共用", result: "你安排同学共用学案，勉强解决问题。", handouts: 0, satisfaction: -1 },
@@ -150,6 +161,7 @@
                 {
                     id: 7,
                     description: "班长主动提出要帮你发学案。",
+                    weight: 10,
                     options: [
                         { text: "接受帮助", result: "班长帮你发了一部分学案，效率提高。", handouts: 10, satisfaction: 1 },
                         { text: "拒绝帮助", result: "你拒绝班长好意，他觉得你太固执。", handouts: 0, satisfaction: -1 },
@@ -159,6 +171,7 @@
                 {
                     id: 8,
                     description: "上课铃响了，你还没发完。",
+                    weight: 10,
                     options: [
                         { text: "继续发学案", result: "你无视铃声继续发学案，林老师皱眉。", handouts: 5, satisfaction: -1 },
                         { text: "停止发学案", result: "你停止发学案，但有些同学没拿到。", handouts: 0, satisfaction: -1 },
@@ -168,6 +181,7 @@
                 {
                     id: 9,
                     description: "学案掉在地上散落一地。",
+                    weight: 10,
                     options: [
                         { text: "快速捡起来继续发", result: "你快速捡起学案继续发，但有些弄脏了。", handouts: 3, satisfaction: -1 },
                         { text: "让同学帮忙捡", result: "同学们帮你捡学案，效率提高了。", handouts: 6, satisfaction: 1 },
@@ -177,6 +191,7 @@
                 {
                     id: 10,
                     description: "教室后门被锁上了，无法通行。",
+                    weight: 10,
                     options: [
                         { text: "从前门绕过去", result: "你从前门绕到后排，耽误了时间。", handouts: 2, satisfaction: 0, time: -10 },
                         { text: "让同学传递", result: "你让同学帮忙传递学案，效率不错。", handouts: 7, satisfaction: 1 },
@@ -186,6 +201,7 @@
                 {
                     id: 11,
                     description: "有同学在睡觉，不知道要不要发给他。",
+                    weight: 10,
                     options: [
                         { text: "轻轻放在他桌上", result: "你轻轻放下学案，没打扰他休息。", handouts: 1, satisfaction: 1 },
                         { text: "叫醒他发学案", result: "你叫醒睡觉的同学，他不高兴。", handouts: 1, satisfaction: -1 },
@@ -195,6 +211,7 @@
                 {
                     id: 12,
                     description: "学案顺序乱了，需要整理。",
+                    weight: 10,
                     options: [
                         { text: "边发边整理", result: "你边发边整理，效率一般。", handouts: 4, satisfaction: 0 },
                         { text: "先整理再发", result: "你先花时间整理学案顺序。", handouts: 0, satisfaction: 0, time: -15 },
@@ -204,6 +221,7 @@
                 {
                     id: 13,
                     description: "班主任突然进来找你谈话。",
+                    weight: 10,
                     options: [
                         { text: "快速结束谈话", result: "你快速结束谈话继续发学案。", handouts: 0, satisfaction: 0, time: -20 },
                         { text: "让班主任等会", result: "你让班主任稍等，他不太高兴。", handouts: 0, satisfaction: -1, time: -5 },
@@ -213,6 +231,7 @@
                 {
                     id: 14,
                     description: "教室黑板没擦，林老师让你帮忙。",
+                    weight: 10,
                     options: [
                         { text: "快速帮忙", result: "你快速擦好黑板，林老师满意。", handouts: 0, satisfaction: 1, time: -15 },
                         { text: "说没空帮忙", result: "你拒绝帮忙，林老师失望。", handouts: 0, satisfaction: -1 },
@@ -223,9 +242,51 @@
                 {
                     id: 15,
                     description: "学案发错了，林老师气笑了。",
+                    weight: 8,
                     options: [
-                        { text: "毁灭吧", result: "凉喽~~~", handouts: 0, satisfaction: -3, time: -1 },
-                        
+                        { text: "不管了", result: "凉喽~~~", handouts: 0, satisfaction: -3, time: -1, secret: 1 },
+                        { text: "重新发", result: "浪费大量时间", handouts: 0, satisfaction: -3, time: -30},
+                    ]
+                    
+                },
+                {
+                    id: 16,
+                    description: "你发现了一个隐藏的数学公式...",
+                    weight: 5,
+                    options: [
+                        { text: "研究这个公式", 
+                           result: "你解开了隐藏的数学奥秘！", 
+                             handouts: 0, 
+                             satisfaction: 0, 
+                             
+                             sensen: 1
+                         },
+                         { text: "我哪有时间啊啊啊", 
+                           result: "丢到一边，无事发生", 
+                         }
+                    ]
+                },
+                
+                
+                {
+                    id: 17,
+                    description: "人有三急，想上厕所啊啊啊啊啊啊啊！！！！！",
+                    weight: 10,
+                    options: [
+                        { text: "快速解决", result: "你快速解决完回来。", handouts: 0, satisfaction: 1, time: -15 },
+                        { text: "憋着", result: "还好不是下半身瘫痪", handouts: 0 , csy:1, } ,
+                        { text: "憋不住了", result: "？不可能，还是憋住了", handouts: 2, csy:1, }
+                    ]
+                    
+                },
+                {
+                    id: 18,
+                    description: "人有三急，想上厕所啊啊啊啊啊啊啊！！！！！",
+                    weight: 10,
+                    options: [
+                        { text: "快速解决", result: "你快速解决完回来。", handouts: 0, satisfaction: 1, time: -15 },
+                        { text: "憋着", result: "还好不是下半身瘫痪", handouts: 0 , clx: 1 } ,
+                        { text: "憋不住了", result: "？不可能，还是憋住了", handouts: 2, clx: 1 }
                     ]
                     
                 },
@@ -233,7 +294,21 @@
             ]
         };
 
+
+        let tm = 0;
+
+// 每隔1秒更新tm为0-100的随机整数
+setInterval(() => {
+  tm = Math.floor(Math.random() * 11); // 生成0-100的随机整数
+  console.log(`当前随机数: ${tm}`); // 输出结果
+}, 1000); // 1000毫秒=1秒
+
+
+        
+    
+
         // DOM元素
+        const specialend = document.getElementById('secret');
         const timeDisplay = document.getElementById('time');
         const handoutsDisplay = document.getElementById('handouts');
         const satisfactionDisplay = document.getElementById('satisfaction');
@@ -246,6 +321,8 @@
         startBtn.addEventListener('click', startGame);
 
         function startGame() {
+            let clx = 0;
+            let cxy = 0;
             gameState.timeLeft = 180;
             gameState.handoutsDelivered = 0;
             gameState.satisfaction = 5;
@@ -267,7 +344,7 @@
             gameState.timeLeft--;
             
             if (gameState.timeLeft <= 0) {
-                endGame(false, "时间到了！你没能按时发完所有学案。林老师非常生气！决定给你们班扣分！！！");
+                endGame(false, "普通结局2：时间到了！你没能按时发完所有学案。林老师非常生气！决定给你们班扣分！！！");
                 return;
             }
             
@@ -283,48 +360,65 @@
         }
 
         function showRandomScenario() {
-            if (!gameState.gameActive) return;
-            
-            // 获取未使用的事件
-            const availableScenarios = gameState.scenarios.filter(
-                scenario => !gameState.usedScenarioIds.includes(scenario.id)
-            );
-            
-            // 如果没有可用事件，重置已使用列表(保留最后3个)
-            if (availableScenarios.length === 0) {
-                gameState.usedScenarioIds = gameState.usedScenarioIds.slice(-3);
-            }
-            
-            // 再次获取可用事件
-            const finalAvailableScenarios = gameState.scenarios.filter(
-                scenario => !gameState.usedScenarioIds.includes(scenario.id)
-            );
-            
-            // 随机选择一个场景
-            const randomIndex = Math.floor(Math.random() * finalAvailableScenarios.length);
-            gameState.currentScenario = finalAvailableScenarios[randomIndex];
-            
-            // 记录已使用的事件ID
-            gameState.usedScenarioIds.push(gameState.currentScenario.id);
-            
-            // 显示场景描述
-            narrativeDisplay.innerHTML = gameState.currentScenario.description;
-            
-            // 清除旧选项
-            optionsDisplay.innerHTML = '';
-            
-            // 添加新选项
-            gameState.currentScenario.options.forEach((option, index) => {
-                const button = document.createElement('button');
-                button.textContent = option.text;
-                button.addEventListener('click', () => {
-                    if (!gameState.isProcessing) {
-                        handleOptionSelect(option);
-                    }
-                });
-                optionsDisplay.appendChild(button);
-            });
+    if (!gameState.gameActive) return;
+    
+    // 获取未使用的事件
+    const availableScenarios = gameState.scenarios.filter(
+        scenario => !gameState.usedScenarioIds.includes(scenario.id)
+    );
+    
+    // 如果没有可用事件，重置已使用列表(保留最后3个)
+    if (availableScenarios.length === 0) {
+        gameState.usedScenarioIds = gameState.usedScenarioIds.slice(-3);
+    }
+    
+    // 再次获取可用事件
+    const finalAvailableScenarios = gameState.scenarios.filter(
+        scenario => !gameState.usedScenarioIds.includes(scenario.id)
+    );
+    
+    // 计算总权重
+    const totalWeight = finalAvailableScenarios.reduce((sum, scenario) => {
+        return sum + (scenario.weight || 1); // 默认权重为1
+    }, 0);
+    
+    // 生成随机数
+    let random = Math.random() * totalWeight;
+    let selectedScenario = null;
+    
+    // 根据权重选择场景
+    for (const scenario of finalAvailableScenarios) {
+        random -= scenario.weight || 1;
+        if (random <= 0) {
+            selectedScenario = scenario;
+            break;
         }
+    }
+    
+    gameState.currentScenario = selectedScenario;
+    
+    // 记录已使用的事件ID
+    gameState.usedScenarioIds.push(gameState.currentScenario.id);
+    
+    // 显示场景描述
+    narrativeDisplay.innerHTML = gameState.currentScenario.description;
+    
+    // 清除旧选项
+    optionsDisplay.innerHTML = '';
+    
+    // 添加新选项
+    gameState.currentScenario.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option.text;
+        button.addEventListener('click', () => {
+            if (!gameState.isProcessing) {
+                handleOptionSelect(option);
+            }
+        });
+        optionsDisplay.appendChild(button);
+    });
+}
+
 
         function handleOptionSelect(option) {
             if (!gameState.gameActive || gameState.isProcessing) return;
@@ -351,13 +445,34 @@
             narrativeDisplay.innerHTML = option.result;
             
             // 检查游戏结束条件
+            
             if (gameState.handoutsDelivered >= 54) {
-                endGame(true, "恭喜！你成功在时间内发完了所有学案！林老师很满意！(由真实事件改编)");
+                endGame(true, "普通结局2：恭喜！你成功在时间内发完了所有学案！林老师很满意！(由真实事件改编)");
                 return;
             }
             
             if (gameState.satisfaction <= 0) {
-                endGame(false, "班级满意度降到0！林老师非常生气，你失败了！班级分被林老师扣光了(由真实事件改编)");
+                endGame(false, "普通结局1：班级满意度降到0！林老师非常生气，你失败了！班级分被林老师扣光了(由真实事件改编)");
+                return;
+            }
+
+            if (option.secret === 1) {
+                endGame(false, "特殊结局1：你选择了毁灭，全班陷入了数学的混沌中！林老师气到让你们自习！");
+                return;
+            }
+
+            if (option.sensen === 1) {
+                endGame(false, "特殊结局2：你开始研究数学公式变成爱因地毯！");
+                return;
+            }
+
+            if (option.clx === 1,option.csy === 1 ){
+                endGame(false, "特殊结局3：膀胱炸了，这种死亡方式还挺少见的");
+                return;
+            }
+
+            if (option.tm === 1 ){
+                endGame(false, "特殊结局4：爆发丧尸危机学校毁灭了");
                 return;
             }
             
